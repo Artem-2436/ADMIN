@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Xcortex Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--line:rgba(255,255,255,.12);--glass:rgba(255,255,255,.045);--mut:#949bae;--acc:255,255,255;--spring:cubic-bezier(.34,1.56,.64,1)}
+body{background:#030408;color:#f3f5fb;font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;height:100vh;height:100dvh;overflow:hidden}
+body[data-theme="theme_violet"]{--acc:176,130,255}
+body[data-theme="theme_cyan"]{--acc:80,220,255}
+body[data-theme="theme_gold"]{--acc:255,203,92}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+[hidden]{display:none!important}
+button,input,textarea,select{font:inherit;color:inherit;outline:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{box-shadow:0 0 0 2px rgba(var(--acc),.55)}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:24px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 16px 48px rgba(0,0,0,.45),0 0 32px rgba(var(--acc),.045)}
+.btn{border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border-radius:14px;padding:10px 16px;cursor:pointer;transition:transform .35s var(--spring),border-color .2s;user-select:none}
+.btn:hover{border-color:rgba(var(--acc),.5)}
+.btn:active{transform:scale(.95)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:#f3f5fb;color:#05060a;font-weight:650;border-color:transparent}
+.btn.small{padding:6px 11px;font-size:13px;border-radius:11px}
+.btn.danger{color:#ff9aa6;border-color:rgba(255,120,140,.3)}
+.inp{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:16px}
+textarea.inp{resize:vertical;min-height:76px}
+label.f{display:block;color:var(--mut);font-size:12px;margin:12px 0 5px}
+.logo{font-weight:750;letter-spacing:.02em;display:flex;align-items:center;gap:9px;white-space:nowrap}
+.logo i{font-style:normal;width:30px;height:30px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;background:linear-gradient(135deg,rgba(255,255,255,.25),rgba(255,255,255,.02))}
+.logo b{background:linear-gradient(90deg,#fff,#8f97ad,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mut{color:var(--mut)}.sm{font-size:12.5px}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0;overflow-wrap:anywhere}
+
+/* auth */
+#auth{height:100%;overflow-y:auto;display:flex;padding:16px}
+.authbox{width:100%;max-width:390px;margin:auto;padding:24px 20px;animation:pop .6s var(--spring)}
+.authbox .logo{justify-content:center;font-size:22px;margin-bottom:6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:16px;margin-top:18px}
+.seg button{border:0;background:none;border-radius:12px;padding:9px;cursor:pointer;color:var(--mut)}
+.seg button.on{background:rgba(255,255,255,.14);color:#fff}
+.err{color:#ff9aa6;font-size:13px;min-height:19px;margin:8px 0}
+
+/* layout */
+#app{height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(12px,env(safe-area-inset-top)) 16px 10px}
+.chip{border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:13px;white-space:nowrap}
+main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:4px 12px 20px}
+.page{max-width:980px;margin:0 auto;display:grid;gap:12px;grid-template-columns:minmax(0,1fr);animation:pop .5s var(--spring)}
+.card{padding:18px;min-width:0}
+h2{font-size:16px;margin-bottom:10px}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0 8px max(8px,env(safe-area-inset-bottom));padding:5px;border-radius:22px}
+nav button{border:0;background:none;color:var(--mut);cursor:pointer;border-radius:17px;padding:7px 0;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10px;transition:background .25s,transform .3s var(--spring)}
+nav button span:first-child{font-size:19px}
+nav button.on{background:rgba(var(--acc),.15);color:#fff}
+nav button:active{transform:scale(.9)}
+@media(min-width:820px){
+  #app{display:grid;grid-template-columns:220px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  header{grid-column:1/-1;padding:16px 24px}
+  nav{grid-row:2;grid-column:1;display:flex;flex-direction:column;gap:5px;margin:0 0 16px 16px;align-self:start;padding:8px}
+  nav button{flex-direction:row;gap:11px;padding:12px 14px;font-size:14px}
+  main{grid-row:2;grid-column:2;padding:0 24px 24px}
+  .page.two{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .page.two>.wide{grid-column:1/-1}
+}
+
+/* passport */
+.passport{position:relative;overflow:hidden;padding:22px}
+.passport::after{content:"";position:absolute;inset:-60%;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(var(--acc),.11) 47%,rgba(150,200,255,.09) 51%,rgba(255,160,220,.07) 55%,transparent 62%);animation:holo 6s ease-in-out infinite alternate}
+@keyframes holo{from{transform:translateX(-25%)}to{transform:translateX(25%)}}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ava{position:relative;width:74px;height:74px;flex:none;border-radius:50%;padding:3px;display:grid;place-items:center}
+.ava::before{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid var(--line)}
+.ava>div{position:relative;width:100%;height:100%;border-radius:50%;background:#0b0d16;display:grid;place-items:center;font-size:32px;overflow:hidden}
+.ava img{width:100%;height:100%;object-fit:cover}
+.ava.frame_neon::before{border:3px solid #5ef3ff;box-shadow:0 0 18px #5ef3ff,inset 0 0 12px #5ef3ff}
+.ava.frame_nebula::before{border:0;background:conic-gradient(#7b5cff,#ff5ca8,#2b1d66,#7b5cff);animation:spin 5s linear infinite}
+.ava.frame_aurora::before{border:0;background:conic-gradient(#4dffb4,#5aa8ff,#c57bff,#4dffb4);box-shadow:0 0 22px rgba(90,200,255,.7);animation:spin 3s linear infinite}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:2px 9px;font-size:11.5px;margin:4px 4px 0 0}
+.badge.gold{border-color:#e9c46a;color:#ffd978}
+.badge.vibe{border-color:#c084fc;color:#dcb8ff}
+.num{font:600 16px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;overflow-wrap:anywhere}
+.req{display:flex;gap:14px;align-items:center}
+.req canvas{width:84px;height:84px;border-radius:10px;background:#fff;flex:none}
+
+.balance{font-size:clamp(38px,12vw,58px);font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.item{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.plus{color:#7dffb5;font-weight:650;white-space:nowrap}.minus{color:#ff9aa6;font-weight:650;white-space:nowrap}
+.bar{height:7px;border-radius:9px;background:rgba(255,255,255,.09);overflow:hidden;margin:5px 0 12px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,rgba(var(--acc),.45),rgb(var(--acc)));border-radius:9px}
+.sw{appearance:none;-webkit-appearance:none;width:46px;height:27px;flex:none;border-radius:99px;background:rgba(255,255,255,.13);position:relative;cursor:pointer;transition:background .25s}
+.sw::after{content:"";position:absolute;width:21px;height:21px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .35s var(--spring)}
+.sw:checked{background:#35c97a}
+.sw:checked::after{transform:translateX(19px)}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px}
+.good{padding:14px 10px;text-align:center;border-radius:18px;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:8px;background:rgba(0,0,0,.2)}
+.good .ava{width:56px;height:56px}.good .ava>div{font-size:22px}
+.swatch{width:56px;height:56px;border-radius:16px;border:1px solid var(--line);font-size:24px;display:grid;place-items:center}
+
+#modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:14px;overflow-y:auto}
+#modal .card{width:100%;max-width:390px;background:rgba(14,16,28,.88);animation:pop .4s var(--spring)}
+#toasts{position:fixed;z-index:30;left:12px;right:12px;bottom:max(96px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.toast{max-width:420px;padding:11px 16px;border-radius:16px;background:rgba(22,25,40,.92);animation:pop .45s var(--spring)}
+#banners{position:fixed;z-index:40;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.banner{pointer-events:auto;cursor:pointer;width:100%;max-width:400px;display:flex;gap:12px;align-items:center;padding:13px 15px;border-radius:22px;background:rgba(30,33,50,.82);animation:drop .55s var(--spring);transition:transform .3s,opacity .3s}
+.banner.out{transform:translateY(-140%);opacity:0}
+.banner i{font-style:normal;font-size:24px}
+@keyframes drop{from{transform:translateY(-140%);opacity:0}}
+.ann{max-width:980px;margin:0 auto 12px;padding:12px 16px;border:1px solid rgba(var(--acc),.35);border-radius:16px;background:rgba(var(--acc),.08);overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+body{display:flex;flex-direction:column}
+#app:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:0}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0 8px 10px;padding:5px;border-radius:20px}
+.tabs button{border:0;background:none;color:var(--mut);border-radius:14px;padding:7px 0;cursor:pointer;font-size:10.5px}
+.tabs button.on{background:rgba(255,255,255,.14);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stats .card{padding:14px}.stats b{display:block;font-size:24px;overflow-wrap:anywhere}
+.field{margin-bottom:8px}
+#modal .card{max-width:460px}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div id="auth"></div>
+<div id="app" hidden>
+  <header><div class="logo"><i>🛡️</i><b>Xcortex Admin</b></div><button type="button" class="btn small" id="out">Выйти</button></header>
+  <div class="tabs glass" id="nav"></div>
+  <main id="main"></main>
+</div>
+<div id="modal" hidden></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ============ ТЕ ЖЕ КЛЮЧИ, ЧТО В index.html ============ */
+const SUPABASE_URL = "https://ifsokgkfatghsxeoqofl.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_WlIcNs2dJz_Se_wJEXM-FA_5IFGi8OL";  // только anon / publishable, НЕ service_role
+
+const $ = s => document.querySelector(s);
+const sb = SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{persistSession:false,autoRefreshToken:false}})
+  : null;
+const ITEMS = [['frame_neon','Неоновая рамка'],['frame_nebula','Туманность'],['frame_aurora','Аврора'],['badge_vibe','Значок VibeCoder'],['badge_founder','Значок Founder'],['theme_violet','Фиолетовая тема'],['theme_cyan','Циан-тема'],['theme_gold','Золотая тема']];
+const TABS = [['home','📊','Обзор'],['users','👥','Люди'],['notify','🔔','Уведомления'],['eco','🪙','Экономика'],['logs','📜','Журнал']];
+let token=null, tab='home', query='';
+try{ token=sessionStorage.getItem('xid_admin'); }catch(e){}
+
+function h(tag, props, ...kids){
+  const el=document.createElement(tag);
+  for(const [k,v] of Object.entries(props||{})){
+    if(k==='class') el.className=v;
+    else if(k.startsWith('on')) el.addEventListener(k.slice(2),v);
+    else if(k in el) el[k]=v;
+    else el.setAttribute(k,v);
+  }
+  for(const c of kids.flat()) if(c!==null&&c!==undefined&&c!==false) el.append(c instanceof Node?c:document.createTextNode(String(c)));
+  return el;
+}
+const btn=(text,onclick,cls='')=>h('button',{class:'btn '+cls,type:'button',onclick},text);
+const card=(title,...kids)=>h('section',{class:'glass card'},title&&h('h2',null,title),...kids);
+const inp=(placeholder,props={})=>h('input',{class:'inp field',placeholder,...props});
+const item=(title,sub,...right)=>h('div',{class:'item'},h('div',{class:'grow'},h('div',null,title),h('div',{class:'mut sm'},sub)),...right);
+const fmt=n=>Number(n).toLocaleString('ru-RU');
+const when=d=>new Date(d).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const gap=()=>h('div',{style:'height:10px'});
+
+function toast(msg){ const t=h('div',{class:'glass toast'},msg); $('#toasts').append(t); setTimeout(()=>t.remove(),3200); }
+function closeModal(){ $('#modal').hidden=true; $('#modal').replaceChildren(); }
+function modal(title,...content){
+  $('#modal').replaceChildren(h('div',{class:'glass card',style:'margin:auto'},
+    h('div',{class:'row between'},h('h2',null,title),btn('✕',closeModal,'small')),...content));
+  $('#modal').hidden=false;
+}
+
+async function rpc(fn,args){
+  if(!sb) throw new Error('Вставьте SUPABASE_URL и SUPABASE_ANON_KEY в начале скрипта admin.html');
+  const {data,error}=await sb.rpc(fn,args);
+  if(error) throw new Error(error.message);
+  return data;
+}
+function logoutLocal(msg){
+  token=null; try{ sessionStorage.removeItem('xid_admin'); }catch(e){}
+  closeModal(); $('#main').replaceChildren(); showAuth(msg);
+}
+/* Все действия идут через xid_admin, сервер сам проверяет is_admin */
+async function admin(action,args={},okMsg){
+  try{
+    const r=await rpc('xid_admin',{p_token:token,p_action:action,p_args:args});
+    if(r.error){ toast(r.error); return null; }
+    if(okMsg) toast(okMsg);
+    return r;
+  }catch(e){
+    if(/SESSION_EXPIRED|BANNED/.test(e.message)) logoutLocal('Сессия завершена');
+    else toast('Ошибка: '+e.message);
+    return null;
+  }
+}
+
+function showAuth(msg=''){
+  $('#app').hidden=true; const box=$('#auth'); box.hidden=false;
+  box.style.cssText='height:100%;overflow-y:auto';
+  const login=inp('Логин',{autocomplete:'username',autocapitalize:'none'});
+  const pass=inp('Пароль',{type:'password',autocomplete:'current-password'});
+  const err=h('div',{class:'err'},msg||(sb?'':'Сначала вставьте ключи Supabase в admin.html'));
+  box.replaceChildren(h('form',{class:'glass authbox',onsubmit:async e=>{
+      e.preventDefault(); err.textContent='';
+      try{
+        const r=await rpc('xid_login',{p_login:login.value,p_password:pass.value,p_device:'Админ-панель'});
+        if(r.error){ err.textContent=r.error; return; }
+        const s=await rpc('xid_admin',{p_token:r.token,p_action:'stats',p_args:{}});
+        if(s.error){ err.textContent=s.error; await rpc('xid_logout',{p_token:r.token}); return; }
+        token=r.token; try{ sessionStorage.setItem('xid_admin',token); }catch(x){}
+        open_();
+      }catch(x){ err.textContent=x.message; }
+    }},
+    h('div',{class:'logo'},h('i',null,'🛡️'),h('b',null,'Xcortex Admin')),gap(),login,pass,err,
+    h('button',{class:'btn primary',type:'submit',style:'width:100%'},'Войти')));
+}
+function open_(){ $('#auth').hidden=true; $('#auth').replaceChildren(); $('#app').hidden=false; go('home'); }
+
+let seq=0;
+async function go(next){
+  tab=next; const my=++seq;
+  $('#nav').replaceChildren(...TABS.map(([id,ic,n])=>h('button',{type:'button',class:tab===id?'on':'',onclick:()=>go(id)},h('div',{style:'font-size:18px'},ic),n)));
+  const content=await views[tab]();
+  if(content&&my===seq&&token) $('#main').replaceChildren(h('div',{class:'page'},content));
+}
+
+async function userModal(id){
+  const r=await admin('user',{user:id}); if(!r) return;
+  const p=r.profile;
+  const run=async(action,args={},msg='Готово')=>{ if(await admin(action,{user:id,...args},msg)){ userModal(id); go(tab); } };
+  const amount=inp('Сколько X-коинов',{type:'number',min:1,step:1});
+  const coins=sign=>{ const n=Number(amount.value); if(!Number.isInteger(n)||n<1) return toast('Введите целое число'); run('coins',{amount:sign*n}); };
+  const title=inp('Заголовок уведомления',{maxLength:60}), body=inp('Текст',{maxLength:300});
+  const nick=inp('Никнейм',{value:p.nickname,maxLength:32});
+  const status=h('select',{class:'inp field'},['Early Pioneer','Developer'].map(s=>h('option',{value:s,style:'background:#0e101c'},s)));
+  status.value=p.status;
+  const pass=inp('Новый пароль (от 8 символов)',{autocomplete:'off',maxLength:72});
+  const reason=inp('Причина бана',{maxLength:200,value:p.ban_reason});
+  modal('@'+p.login,h('div',{style:'max-height:72dvh;overflow-y:auto;padding-right:2px'},
+    h('div',{class:'sm'},p.nickname+' · '+fmt(p.balance)+' XC · сессий: '+r.sessions),
+    h('div',{class:'mut sm'},p.global_id+' · '+p.wallet+' · '+p.notify_id),
+    p.banned&&h('div',{class:'err'},'⛔ Забанен'),p.is_admin&&h('span',{class:'badge gold'},'Администратор'),
+    h('label',{class:'f'},'X-Коины'),amount,h('div',{class:'row wrap'},btn('＋ Начислить',()=>coins(1),'primary small'),btn('− Списать',()=>coins(-1),'small')),
+    h('label',{class:'f'},'Личное уведомление'),title,body,
+    btn('Отправить',()=>admin('notify',{login:p.login,title:title.value,body:body.value},'Отправлено'),'small'),
+    h('label',{class:'f'},'Профиль'),nick,status,h('div',{class:'row wrap'},
+      btn('Сохранить',()=>run('edit',{nickname:nick.value,status:status.value}),'small'),
+      btn('Сбросить аватар и био',()=>confirm('Сбросить?')&&run('edit',{clear:true}),'small')),
+    h('label',{class:'f'},'Косметика (нажмите, чтобы выдать или забрать)'),
+    h('div',{class:'row wrap'},ITEMS.map(([i,n])=>btn((p.owned.includes(i)?'✓ ':'')+n,()=>run('item',{item:i}),'small'+(p.owned.includes(i)?' primary':'')))),
+    h('label',{class:'f'},'Доступ'),pass,
+    h('div',{class:'row wrap'},btn('Сменить пароль',()=>run('password',{password:pass.value},'Пароль изменён'),'small'),
+      btn('Выкинуть из всех сессий',()=>run('kick'),'small')),
+    h('label',{class:'f'},'Проекты'),
+    r.projects.length?r.projects.map(x=>item(x.title,x.description,btn('Удалить',()=>confirm('Удалить проект?')&&run('project_delete',{id:x.id}),'small danger'))):h('div',{class:'mut sm'},'Нет'),
+    h('label',{class:'f'},'Блокировка'),reason,
+    h('div',{class:'row wrap'},
+      p.banned?btn('✅ Разбанить',()=>run('unban'),'small'):btn('⛔ Забанить',()=>confirm('Забанить @'+p.login+'?')&&run('ban',{reason:reason.value}),'small danger'),
+      btn('🗑 Удалить аккаунт',async()=>{
+        if(prompt('Удаление необратимо. Введите логин '+p.login)!==p.login) return;
+        if(await admin('delete_user',{user:id},'Аккаунт удалён')){ closeModal(); go(tab); }
+      },'small danger'))));
+}
+
+const views={
+  async home(){
+    const s=await admin('stats'); if(!s) return;
+    const st=s.settings;
+    const stat=(n,v)=>h('div',{class:'glass card'},h('span',{class:'mut sm'},n),h('b',null,fmt(v)));
+    const sw=(k,n)=>item(n,'',h('input',{type:'checkbox',class:'sw',checked:st[k],onchange:async e=>{ await admin('settings_save',{[k]:e.target.checked},'Сохранено'); go('home'); }}));
+    const welcome=inp('',{type:'number',min:0,value:st.welcome_bonus}), daily=inp('',{type:'number',min:0,value:st.daily_bonus});
+    const ann=inp('Пусто = объявление скрыто',{value:st.announcement,maxLength:200});
+    return [
+      h('div',{class:'stats'},stat('Аккаунтов',s.users),stat('Онлайн (5 мин)',s.online),stat('Забанено',s.banned),stat('X-Коинов всего',s.coins),stat('Транзакций',s.tx),stat('Проектов',s.projects)),
+      card('Управление сайтом',sw('registration_open','Регистрация открыта'),sw('maintenance','Технические работы (вход только админам)')),
+      card('Бонусы и объявление',
+        h('label',{class:'f'},'Бонус за регистрацию'),welcome,h('label',{class:'f'},'Ежедневный бонус (0 = выключен)'),daily,
+        h('label',{class:'f'},'Объявление вверху кабинета'),ann,
+        btn('Сохранить',async()=>{ await admin('settings_save',{welcome_bonus:Math.max(0,Math.trunc(Number(welcome.value))),daily_bonus:Math.max(0,Math.trunc(Number(daily.value))),announcement:ann.value},'Сохранено'); },'primary'))
+    ];
+  },
+  async users(){
+    const list=h('div');
+    let last=0;
+    const load=async()=>{
+      const my=++last, r=await admin('users',{q:query}); if(!r||my!==last) return;
+      list.replaceChildren(...(r.list.length?r.list.map(u=>item(
+        (u.banned?'⛔ ':'')+(u.is_admin?'🛡️ ':'')+u.nickname,'@'+u.login+' · '+fmt(u.balance)+' XC · '+u.global_id,
+        btn('Управлять',()=>userModal(u.id),'small'))):[h('p',{class:'mut'},'Никого не найдено')]));
+    };
+    let timer;
+    const search=inp('Поиск: логин, ник, XC-, XCW-, NTF-',{value:query,oninput:()=>{ query=search.value; clearTimeout(timer); timer=setTimeout(load,350); }});
+    await load();
+    return [card('Пользователи',search,list)];
+  },
+  async notify(){
+    const r=await admin('notif_list'); if(!r) return;
+    const to=inp('Логин получателя (пусто = всем)',{autocapitalize:'none'}), title=inp('Заголовок',{maxLength:60}), body=inp('Текст',{maxLength:300});
+    return [
+      card('Отправить уведомление',to,title,body,btn('🔔 Отправить',async()=>{
+        if(!to.value.trim()&&!confirm('Отправить ВСЕМ пользователям?')) return;
+        if(await admin('notify',{login:to.value,title:title.value,body:body.value},'Отправлено')) go('notify');
+      },'primary')),
+      card('Последние',r.list.map(n=>item(n.title,[n.login?'@'+n.login:'всем',n.body,when(n.created_at)].filter(Boolean).join(' · '),
+        btn('Удалить',async()=>{ if(await admin('notif_delete',{id:n.id},'Удалено')) go('notify'); },'small danger'))))
+    ];
+  },
+  async eco(){
+    const s=await admin('stats'), r=await admin('promo_list'); if(!s||!r) return;
+    const all=inp('Сумма каждому',{type:'number',min:1});
+    const code=inp('Код, например START2027',{maxLength:24}), sum=inp('Сколько XC даёт',{type:'number',min:1}), uses=inp('Сколько активаций',{type:'number',min:1});
+    return [
+      card('Раздача всем (кроме забаненных)',all,btn('Раздать',async()=>{
+        const n=Number(all.value);
+        if(!Number.isInteger(n)||n<1) return toast('Введите целое число');
+        if(confirm('Начислить по '+fmt(n)+' XC всем?')&&await admin('coins_all',{amount:n},'Начислено всем')) all.value='';
+      },'primary')),
+      card('Промокоды',code,sum,uses,btn('Создать',async()=>{
+        if(await admin('promo_create',{code:code.value,amount:Math.trunc(Number(sum.value)),max_uses:Math.trunc(Number(uses.value))},'Промокод создан')) go('eco');
+      },'primary'),gap(),r.list.map(c=>item(c.code,fmt(c.amount)+' XC · '+c.uses+' из '+c.max_uses,
+        btn('Удалить',async()=>{ if(confirm('Удалить промокод?')&&await admin('promo_delete',{code:c.code},'Удалён')) go('eco'); },'small danger')))),
+      card('Цены в магазине',ITEMS.map(([id,n])=>{
+        const price=h('input',{class:'inp',type:'number',min:0,value:s.prices[id],style:'width:100px'});
+        return item(n,'',price,btn('✓',()=>admin('price',{item:id,price:Math.max(0,Math.trunc(Number(price.value)))},'Цена обновлена'),'small'));
+      }))
+    ];
+  },
+  async logs(){
+    const t=await admin('tx'), l=await admin('log'); if(!t||!l) return;
+    return [
+      card('Транзакции',t.list.map(x=>item(fmt(x.amount)+' XC · '+(x.note||'Перевод'),(x.from_login?'@'+x.from_login:'система')+' → '+(x.to_login?'@'+x.to_login:'система')+' · '+when(x.created_at)))),
+      card('Действия администраторов',l.list.map(x=>item('@'+x.admin+' · '+x.action,x.details+' · '+when(x.created_at))))
+    ];
+  }
+};
+
+$('#out').addEventListener('click',async()=>{ try{ await rpc('xid_logout',{p_token:token}); }catch(e){} logoutLocal(); });
+$('#modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeModal(); });
+
+/* ---------- звёздное небо ---------- */
+(()=>{
+  const c=$('#stars'), g=c.getContext('2d'), still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let stars=[], w=0, ht=0;
+  function size(){
+    const d=Math.min(devicePixelRatio||1,2);
+    w=innerWidth; ht=innerHeight; c.width=w*d; c.height=ht*d; g.setTransform(d,0,0,d,0,0);
+    stars=Array.from({length:Math.min(220,Math.round(w*ht/6000))},()=>({x:Math.random()*w,y:Math.random()*ht,r:Math.random()*1.2+.2,v:Math.random()*.12+.02,p:Math.random()*6.3}));
+    draw(0);
+  }
+  function draw(t){
+    g.clearRect(0,0,w,ht); g.fillStyle='#fff';
+    for(const s of stars){
+      if(!still){ s.y+=s.v; if(s.y>ht) s.y=0; }
+      g.globalAlpha=.35+.35*Math.sin(t/900+s.p);
+      g.beginPath(); g.arc(s.x,s.y,s.r,0,7); g.fill();
+    }
+  }
+  addEventListener('resize',size); size();
+  if(!still) (function loop(t){ draw(t||0); requestAnimationFrame(loop); })();
+})();
+
+
+if(token&&sb) open_(); else showAuth();
+</script>
+</body>
+</html>
